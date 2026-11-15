@@ -20,13 +20,18 @@ Revision history for Perl module {{$dist->name}}
     Exemptions per distribution: naming_package_exemptions and
     naming_subroutine_exemptions
   * The Markdown README is now README.md (was README.mkdn)
-  * Fixed the --minor-release and --major-release options (they were only
-    accepted with a typo)
+  * Renamed the release options: --make-minor-release is now
+    --make-developer-release (synonyms --dev, --developer, and
+    --developer-release), and --make-major-release is now --make-stable-release
+    (synonyms --stable and --stable-release). The settings are
+    make_developer_release and make_stable_release, and NextVersion's are
+    include_developer_version and remove_developer_version. The old names are
+    gone
   * Converted to snake_case naming and American English spelling
-  * The --local-release-only, --make-minor-release, --make-major-release, and
-    --keep-version options need a double dash (single-dash forms no longer
+  * The --local-release-only, --make-developer-release, --make-stable-release,
+    and --keep-version options need a double dash (single-dash forms no longer
     work), and no longer match longer option names by accident
-  * Documented that these options go after "--" (dzil release -- --minor),
+  * Documented that these options go after "--" (dzil release -- --dev),
     and that they can be negated with --no-
   * Documented how to set up the GitHub authorization for GitHub::Update
   * Updated the author contact address and extended the copyright years to 2026

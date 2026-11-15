@@ -91,7 +91,7 @@ to HAYOBAAN's preferences. The following plugins are (conditionally) installed a
 # OPTIONS
 
 The following additional command-line options are available for the `dzil` command. The `dzil`
-command itself doesn't know them, so give them after `--`, e.g. `dzil release -- --minor`. Each
+command itself doesn't know them, so give them after `--`, e.g. `dzil release -- --dev`. Each
 option can be negated with `--no-`, e.g. `--no-keep`.
 
 ## --local-release-only
@@ -100,21 +100,22 @@ Adding this option to the `dzil` command will set the ["local\_release\_only"](#
 
 `--local`, `--local-only`, and `--local-release` are synonyms for this option.
 
-## --make-minor-release
+## --make-developer-release
 
-Adding this option to the `dzil` command will set the ["make\_minor\_release"](#make_minor_release) attribute to _true_.
+Adding this option to the `dzil` command will set the ["make\_developer\_release"](#make_developer_release) attribute to
+_true_.
 
-`--minor`, `--minor-release`, and `--make-minor` are synonyms for this option.
+`--dev`, `--developer`, and `--developer-release` are synonyms for this option.
 
-Note: Implied with ["--local-release-only"](#local-release-only), overridden by ["--make-major-release"](#make-major-release).
+Note: Implied with ["--local-release-only"](#local-release-only), overridden by ["--make-stable-release"](#make-stable-release).
 
-## --make-major-release
+## --make-stable-release
 
-Adding this option to the `dzil` command will set the ["make\_major\_release"](#make_major_release) attribute to true.
+Adding this option to the `dzil` command will set the ["make\_stable\_release"](#make_stable_release) attribute to true.
 
-`--major`, `--major-release`, and `--make-major` are synonyms for this option.
+`--stable` and `--stable-release` are synonyms for this option.
 
-Note: Overrides ["--make-minor-release"](#make-minor-release).
+Note: Overrides ["--make-developer-release"](#make-developer-release).
 
 ## --keep-version
 
@@ -159,7 +160,7 @@ Setting this to _true_ will:
 - inhibit uploading to CPAN,
 - inhibit git checking, tagging, commiting, and pushing,
 - inhibit checking the `Changes` file,
-- include a minor version number (e.g., `_001`) in the version string (see ["make\_minor\_release"](#make_minor_release)).
+- include a developer version number (e.g., `_001`) in the version string (see ["make\_developer\_release"](#make_developer_release)).
 
 When releasing, the ["run\_after\_release"](#run_after_release) code is still run. You can use this flag to _release_ a
 development version locally, for further use or testing, without e.g., fixing a new major version
@@ -169,26 +170,27 @@ number.
 
 Default: _false_
 
-## make\_minor\_release
+## make\_developer\_release
 
-If the version string does not yet have a minor release number, this will add one with the value of
-`_001`.
+Makes a developer version, e.g. `0.016_001`. If the version string does not yet have a developer
+version number, this will add one with the value of `_001`. Otherwise, it raises that number.
 
-`minor`, `minor_release`, and `make_minor` are synonyms for this setting.
+`dev`, `developer`, and `developer_release` are synonyms for this setting.
 
 Default: value of ["local\_release\_only"](#local_release_only)
 
-Note: Overridden by ["make\_major\_release"](#make_major_release).
+Note: Overridden by ["make\_stable\_release"](#make_stable_release).
 
-## make\_major\_release
+## make\_stable\_release
 
-Removes any minor version from the version string.
+Makes a stable version: removes any developer version from the version string before raising it.
+So `0.016_002` becomes `0.017`.
 
-`major`, `major_release`, and `make_major` are synonyms for this setting.
+`stable` and `stable_release` are synonyms for this setting.
 
 Default: _false_
 
-Note: Overrides ["make\_minor\_release"](#make_minor_release).
+Note: Overrides ["make\_developer\_release"](#make_developer_release).
 
 ## keep\_version
 

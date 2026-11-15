@@ -90,7 +90,7 @@ to HAYOBAAN's preferences. The following plugins are (conditionally) installed a
 =head1 OPTIONS
 
 The following additional command-line options are available for the C<dzil> command. The C<dzil>
-command itself doesn't know them, so give them after C<-->, e.g. C<dzil release -- --minor>. Each
+command itself doesn't know them, so give them after C<-->, e.g. C<dzil release -- --dev>. Each
 option can be negated with C<--no->, e.g. C<--no-keep>.
 
 =head2 --local-release-only
@@ -99,21 +99,22 @@ Adding this option to the C<dzil> command will set the L</local_release_only> at
 
 C<--local>, C<--local-only>, and C<--local-release> are synonyms for this option.
 
-=head2 --make-minor-release
+=head2 --make-developer-release
 
-Adding this option to the C<dzil> command will set the L</make_minor_release> attribute to I<true>.
+Adding this option to the C<dzil> command will set the L</make_developer_release> attribute to
+I<true>.
 
-C<--minor>, C<--minor-release>, and C<--make-minor> are synonyms for this option.
+C<--dev>, C<--developer>, and C<--developer-release> are synonyms for this option.
 
-Note: Implied with L</--local-release-only>, overridden by L</--make-major-release>.
+Note: Implied with L</--local-release-only>, overridden by L</--make-stable-release>.
 
-=head2 --make-major-release
+=head2 --make-stable-release
 
-Adding this option to the C<dzil> command will set the L</make_major_release> attribute to true.
+Adding this option to the C<dzil> command will set the L</make_stable_release> attribute to true.
 
-C<--major>, C<--major-release>, and C<--make-major> are synonyms for this option.
+C<--stable> and C<--stable-release> are synonyms for this option.
 
-Note: Overrides L</--make-minor-release>.
+Note: Overrides L</--make-developer-release>.
 
 =head2 --keep-version
 
@@ -232,12 +233,11 @@ sub mvp_aliases {
         local         => "local_release_only",
         local_only    => "local_release_only",
         local_release => "local_release_only",
-        minor         => "make_minor_release",
-        minor_relase  => "make_minor_release",
-        make_minor    => "make_minor_release",
-        major         => "make_major_release",
-        major_relase  => "make_major_release",
-        make_major    => "make_major_release",
+        dev               => "make_developer_release",
+        developer         => "make_developer_release",
+        developer_release => "make_developer_release",
+        stable            => "make_stable_release",
+        stable_release    => "make_stable_release",
     }
 }
 
@@ -314,7 +314,8 @@ Setting this to I<true> will:
 * inhibit uploading to CPAN,
 * inhibit git checking, tagging, commiting, and pushing,
 * inhibit checking the F<Changes> file,
-* include a minor version number (e.g., C<_001>) in the version string (see L</make_minor_release>).
+* include a developer version number (e.g., C<_001>) in the version string (see
+  L</make_developer_release>).
 
 When releasing, the L</run_after_release> code is still run. You can use this flag to I<release> a
 development version locally, for further use or testing, without e.g., fixing a new major version
@@ -333,43 +334,44 @@ has local_release_only => (
     default => sub { $_[0]->payload->{local_release_only} }
 );
 
-=attr make_minor_release
+=attr make_developer_release
 
-If the version string does not yet have a minor release number, this will add one with the value of
-C<_001>.
+Makes a developer version, e.g. C<0.016_001>. If the version string does not yet have a developer
+version number, this will add one with the value of C<_001>. Otherwise, it raises that number.
 
-C<minor>, C<minor_release>, and C<make_minor> are synonyms for this setting.
+C<dev>, C<developer>, and C<developer_release> are synonyms for this setting.
 
 Default: value of L</local_release_only>
 
-Note: Overridden by L</make_major_release>.
+Note: Overridden by L</make_stable_release>.
 
 =cut
 
-has make_minor_release => (
+has make_developer_release => (
     is      => 'rw',
     isa     => 'Bool',
     lazy    => 1,
-    default => sub { exists $_[0]->payload->{make_minor_release} ? $_[0]->payload->{make_minor_release} : $_[0]->local_release_only }
+    default => sub { exists $_[0]->payload->{make_developer_release} ? $_[0]->payload->{make_developer_release} : $_[0]->local_release_only }
 );
 
-=attr make_major_release
+=attr make_stable_release
 
-Removes any minor version from the version string.
+Makes a stable version: removes any developer version from the version string before raising it.
+So C<0.016_002> becomes C<0.017>.
 
-C<major>, C<major_release>, and C<make_major> are synonyms for this setting.
+C<stable> and C<stable_release> are synonyms for this setting.
 
 Default: I<false>
 
-Note: Overrides L</make_minor_release>.
+Note: Overrides L</make_developer_release>.
 
 =cut
 
-has make_major_release => (
+has make_stable_release => (
     is      => 'rw',
     isa     => 'Bool',
     lazy    => 1,
-    default => sub { $_[0]->payload->{make_major_release} }
+    default => sub { $_[0]->payload->{make_stable_release} }
 );
 
 =attr keep_version
@@ -726,13 +728,13 @@ sub configure {
         my $local = _get_boolean_command_line_option('local|local-only|local-release|local-release-only');
         $self->local_release_only($local) if defined $local;
 
-        # Make-minor-release
-        my $minor = _get_boolean_command_line_option('minor|minor-release|make-minor|make-minor-release');
-        $self->make_minor_release($minor) if defined $minor;
+        # Make-developer-release
+        my $developer = _get_boolean_command_line_option('dev|developer|developer-release|make-developer-release');
+        $self->make_developer_release($developer) if defined $developer;
 
-        # Make-major-release
-        my $major = _get_boolean_command_line_option('major|major-release|make-major|make-major-release');
-        $self->make_major_release($major) if defined $major;
+        # Make-stable-release
+        my $stable = _get_boolean_command_line_option('stable|stable-release|make-stable-release');
+        $self->make_stable_release($stable) if defined $stable;
 
         # Keep-version
         my $keep = _get_boolean_command_line_option('keep|keep-version');
@@ -751,9 +753,9 @@ sub configure {
                     first_version         => '0.001',                    # First version = 0.001
                     version_by_branch     => 0,                          # Set to 1 if doing maintenance branch
                     version_regexp        => $self->version_regexp,      # Regexp for version format
-                    include_minor_version => $self->make_minor_release,  # Minor release?
-                    remove_minor_version  => $self->make_major_release,  # Force major release?
-                    keep_version          => $self->keep_version,        # Keep release number?
+                    include_developer_version => $self->make_developer_release, # Developer release?
+                    remove_developer_version  => $self->make_stable_release,    # Force stable release?
+                    keep_version              => $self->keep_version,           # Keep release number?
                 },
             ],
         ),

@@ -17,11 +17,11 @@ influence I<if> and I<how> the version is bumped:
 
 =*
 
-By setting the attribute L</include_minor_version> to I<true> you specify that the version string should include a minor version (i.e., end in C<_I<xxx>>).
+By setting the attribute L</include_developer_version> to I<true> you specify that the version string should include a developer version (i.e., end in C<_I<xxx>>).
 
 =*
 
-Likewise, setting L</remove_minor_version> to I<true>, will remove any existing minor version.
+Likewise, setting L</remove_developer_version> to I<true>, will remove any existing developer version.
 
 =*
 
@@ -36,9 +36,9 @@ Specifying a specific version using the C<V> environment variable, overrides all
 Add the following to your F<dist.ini>:
 
   [Author::HAYOBAAN::NextVersion]
-  include_minor_version = 0
-  remove_minor_version  = 0
-  keep_version          = 0
+  include_developer_version = 0
+  remove_developer_version  = 0
+  keep_version              = 0
 
 =head1 SEE ALSO
 
@@ -52,34 +52,34 @@ use namespace::autoclean 0.09;
 use Dist::Zilla 5.014; # default_jobs
 extends 'Dist::Zilla::Plugin::Git::NextVersion';
 
-=attr include_minor_version
+=attr include_developer_version
 
-Specifies that a minor version should be included in the version string. This will add C<_001> to
+Specifies that a developer version should be included in the version string. This will add C<_001> to
 the current version if the current version string did not already end in C<_I<xxx>>.
 
 Default: I<false>
 
 =cut
 
-has include_minor_version => (
+has include_developer_version => (
     is      => 'ro',
     isa     => 'Bool',
     lazy    => 1,
     default => 0,
 );
 
-=attr remove_minor_version
+=attr remove_developer_version
 
-Specifies that an existing minor version should be removed from the existing version string. This
+Specifies that an existing developer version should be removed from the existing version string. This
 will remove any C<_I<xxx>> from the end of the current version string.
 
-Note: overrides L</include_minor_version>.
+Note: overrides L</include_developer_version>.
 
 Default: I<false>
 
 =cut
 
-has remove_minor_version => (
+has remove_developer_version => (
     is      => 'ro',
     isa     => 'Bool',
     lazy    => 1,
@@ -106,8 +106,8 @@ sub provide_version {
     my ($self) = @_;
 
     my $keep_version = $self->keep_version;
-    my $remove_minor_version = $self->remove_minor_version;
-    my $include_minor_version = $self->include_minor_version && !$remove_minor_version;
+    my $remove_developer_version = $self->remove_developer_version;
+    my $include_developer_version = $self->include_developer_version && !$remove_developer_version;
     my $last_ver = $self->_last_version;
     my $new_ver = $last_ver;
 
@@ -118,8 +118,8 @@ sub provide_version {
         # Initialize if no version set
         $new_ver = $self->first_version;
     } elsif (!$keep_version) {
-        $new_ver .= '_000' if $include_minor_version && $last_ver !~ /_\d+$/;
-        $new_ver =~ s/_\d+$// if $remove_minor_version;
+        $new_ver .= '_000' if $include_developer_version && $last_ver !~ /_\d+$/;
+        $new_ver =~ s/_\d+$// if $remove_developer_version;
 
         require Version::Next;
         $new_ver = Version::Next::next_version($new_ver);
