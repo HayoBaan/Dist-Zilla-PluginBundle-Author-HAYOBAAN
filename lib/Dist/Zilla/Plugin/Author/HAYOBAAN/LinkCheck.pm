@@ -10,13 +10,15 @@ extends 'Dist::Zilla::Plugin::InlineFiles';
 with 'Dist::Zilla::Role::PrereqSource';
 
 sub register_prereqs {
-    my $self = shift;
+  my $self = shift;
 
-    return $self->zilla->register_prereqs(
-        { type  => 'requires',
-          phase => 'develop', },
-        'Test::Pod::LinkCheck' => '0',
-    );
+  return $self->zilla->register_prereqs(
+    {
+      type  => 'requires',
+      phase => 'develop',
+    },
+    'Test::Pod::LinkCheck' => '0',
+  );
 }
 
 =pod

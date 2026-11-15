@@ -1,5 +1,5 @@
 package Dist::Zilla::PluginBundle::Author::HAYOBAAN;
-use 5.014;                      # For //, and s///r in the tests and HelpTests' template
+use 5.014; # For //, and s///r in the tests and HelpTests' template
 use strict;
 use warnings;
 
@@ -68,6 +68,7 @@ to HAYOBAAN's preferences. The following plugins are (conditionally) installed a
 * L<Author::HAYOBAAN::NamingTests|Dist::Zilla::Plugin::Author::HAYOBAAN::NamingTests>
 * L<Author::HAYOBAAN::PodStructureTests|Dist::Zilla::Plugin::Author::HAYOBAAN::PodStructureTests>
 * L<Author::HAYOBAAN::HelpTests|Dist::Zilla::Plugin::Author::HAYOBAAN::HelpTests>
+* L<Author::HAYOBAAN::CheckPerlTidy|Dist::Zilla::Plugin::Author::HAYOBAAN::CheckPerlTidy>
 * L<Test::Synopsis|Dist::Zilla::Plugin::Test::Synopsis>
 * L<TestRelease|Dist::Zilla::Plugin::TestRelease>
 * L<RunExtraTests|Dist::Zilla::Plugin::RunExtraTests>
@@ -176,7 +177,7 @@ with 'Dist::Zilla::Role::PluginBundle::Easy';
 require Dist::Zilla::Plugin::OurPkgVersion;
 require Dist::Zilla::Plugin::Git::GatherDir;
 require Dist::Zilla::Plugin::PodWeaver; # And Dist::Zilla::Plugin::SurgicalPodWeaver if enabled
-use     Dist::Zilla::Plugin::ReadmeAnyFromPod 0.161150;
+use Dist::Zilla::Plugin::ReadmeAnyFromPod 0.161150;
 require Dist::Zilla::Plugin::MetaYAML;
 require Dist::Zilla::Plugin::InstallGuide;
 require Dist::Zilla::Plugin::MinimumPerl;
@@ -213,6 +214,7 @@ require Dist::Zilla::Plugin::Author::HAYOBAAN::LinkCheck;
 require Dist::Zilla::Plugin::Author::HAYOBAAN::NamingTests;
 require Dist::Zilla::Plugin::Author::HAYOBAAN::PodStructureTests;
 require Dist::Zilla::Plugin::Author::HAYOBAAN::HelpTests;
+require Dist::Zilla::Plugin::Author::HAYOBAAN::CheckPerlTidy;
 require Dist::Zilla::Plugin::Author::HAYOBAAN::ScriptUnusedVarsTests;
 require Dist::Zilla::Plugin::Author::HAYOBAAN::CheckCopyrightYear;
 require Dist::Zilla::Plugin::Author::HAYOBAAN::ManPages;
@@ -226,19 +228,21 @@ require Dist::Zilla::Plugin::Git::Push;
 require Dist::Zilla::Plugin::GitHub::Update;
 require Dist::Zilla::Plugin::Clean;
 
-sub mvp_multivalue_args { return qw(git_remote run_after_build run_after_release additional_test disable_test) }
+sub mvp_multivalue_args {
+  return qw(git_remote run_after_build run_after_release additional_test disable_test);
+}
 
 sub mvp_aliases {
-    return {
-        local         => "local_release_only",
-        local_only    => "local_release_only",
-        local_release => "local_release_only",
-        dev               => "make_developer_release",
-        developer         => "make_developer_release",
-        developer_release => "make_developer_release",
-        stable            => "make_stable_release",
-        stable_release    => "make_stable_release",
-    }
+  return {
+    local             => "local_release_only",
+    local_only        => "local_release_only",
+    local_release     => "local_release_only",
+    dev               => "make_developer_release",
+    developer         => "make_developer_release",
+    developer_release => "make_developer_release",
+    stable            => "make_stable_release",
+    stable_release    => "make_stable_release",
+  };
 }
 
 =for Pod::Coverage mvp_multivalue_args mvp_aliases
@@ -254,10 +258,10 @@ Default: I<false>.
 =cut
 
 has is_cpan => (
-    is      => 'ro',
-    isa     => 'Bool',
-    lazy    => 1,
-    default => sub { $_[0]->payload->{is_cpan} },
+  is      => 'ro',
+  isa     => 'Bool',
+  lazy    => 1,
+  default => sub { $_[0]->payload->{is_cpan} },
 );
 
 =attr is_github_hosted
@@ -269,10 +273,10 @@ Default: I<false> (note: setting L</is_cpan> enforces L</is_github_hosted> to I<
 =cut
 
 has is_github_hosted => (
-    is      => 'ro',
-    isa     => 'Bool',
-    lazy    => 1,
-    default => sub { $_[0]->payload->{is_github} || $_[0]->is_cpan },
+  is      => 'ro',
+  isa     => 'Bool',
+  lazy    => 1,
+  default => sub { $_[0]->payload->{is_github} || $_[0]->is_cpan },
 );
 
 =attr git_remote
@@ -285,10 +289,10 @@ Default: C<origin>
 =cut
 
 has git_remote => (
-    is      => 'ro',
-    isa     => 'ArrayRef',
-    lazy    => 1,
-    default => sub { $_[0]->payload->{git_remote} // [ 'origin' ] },
+  is      => 'ro',
+  isa     => 'ArrayRef',
+  lazy    => 1,
+  default => sub { $_[0]->payload->{git_remote} // ['origin'] },
 );
 
 =attr no_git
@@ -300,10 +304,10 @@ Default: I<false> (note: setting L</is_github_hosted> enforces this setting to I
 =cut
 
 has no_git => (
-    is      => 'ro',
-    isa     => 'Bool',
-    lazy    => 1,
-    default => sub { $_[0]->payload->{no_git} && !$_[0]->is_github_hosted },
+  is      => 'ro',
+  isa     => 'Bool',
+  lazy    => 1,
+  default => sub { $_[0]->payload->{no_git} && !$_[0]->is_github_hosted },
 );
 
 =attr local_release_only
@@ -328,10 +332,10 @@ Default: I<false>
 =cut
 
 has local_release_only => (
-    is      => 'rw',
-    isa     => 'Bool',
-    lazy    => 1,
-    default => sub { $_[0]->payload->{local_release_only} }
+  is      => 'rw',
+  isa     => 'Bool',
+  lazy    => 1,
+  default => sub { $_[0]->payload->{local_release_only} }
 );
 
 =attr make_developer_release
@@ -348,16 +352,20 @@ Note: Overridden by L</make_stable_release>.
 =cut
 
 has make_developer_release => (
-    is      => 'rw',
-    isa     => 'Bool',
-    lazy    => 1,
-    default => sub { exists $_[0]->payload->{make_developer_release} ? $_[0]->payload->{make_developer_release} : $_[0]->local_release_only }
+  is      => 'rw',
+  isa     => 'Bool',
+  lazy    => 1,
+  default => sub {
+    exists $_[0]->payload->{make_developer_release}
+        ? $_[0]->payload->{make_developer_release}
+        : $_[0]->local_release_only;
+  }
 );
 
 =attr make_stable_release
 
-Makes a stable version: removes any developer version from the version string before raising it.
-So C<0.016_002> becomes C<0.017>.
+Makes a stable version: removes any developer version from the version string before raising it. So
+C<0.016_002> becomes C<0.017>.
 
 C<stable> and C<stable_release> are synonyms for this setting.
 
@@ -368,10 +376,10 @@ Note: Overrides L</make_developer_release>.
 =cut
 
 has make_stable_release => (
-    is      => 'rw',
-    isa     => 'Bool',
-    lazy    => 1,
-    default => sub { $_[0]->payload->{make_stable_release} }
+  is      => 'rw',
+  isa     => 'Bool',
+  lazy    => 1,
+  default => sub { $_[0]->payload->{make_stable_release} }
 );
 
 =attr keep_version
@@ -381,10 +389,10 @@ Will keep the current version number the same when building/releasing.
 =cut
 
 has keep_version => (
-    is      => 'rw',
-    isa     => 'Bool',
-    lazy    => 1,
-    default => sub { $_[0]->payload->{keep_version} }
+  is      => 'rw',
+  isa     => 'Bool',
+  lazy    => 1,
+  default => sub { $_[0]->payload->{keep_version} }
 );
 
 =attr use_makemaker
@@ -398,10 +406,10 @@ Note: When both C<use_makemaker> and C<use_modulebuild> are I<false>, MakeMaker 
 =cut
 
 has use_makemaker => (
-    is      => 'rw',
-    isa     => 'Bool',
-    lazy    => 1,
-    default => sub { ($_[0]->payload->{use_makemaker} // 1) || !$_[0]->payload->{use_modulebuild} }
+  is      => 'rw',
+  isa     => 'Bool',
+  lazy    => 1,
+  default => sub { ($_[0]->payload->{use_makemaker} // 1) || !$_[0]->payload->{use_modulebuild} }
 );
 
 =attr use_modulebuild
@@ -413,10 +421,10 @@ Default: I<false>
 =cut
 
 has use_modulebuild => (
-    is      => 'rw',
-    isa     => 'Bool',
-    lazy    => 1,
-    default => sub { $_[0]->payload->{use_modulebuild} }
+  is      => 'rw',
+  isa     => 'Bool',
+  lazy    => 1,
+  default => sub { $_[0]->payload->{use_modulebuild} }
 );
 
 =attr run_after_build
@@ -440,10 +448,10 @@ Default: I<nothing>
 =cut
 
 has run_after_build => (
-    is      => 'ro',
-    isa     => 'ArrayRef',
-    lazy    => 1,
-    default => sub { $_[0]->payload->{run_after_build} // [] },
+  is      => 'ro',
+  isa     => 'ArrayRef',
+  lazy    => 1,
+  default => sub { $_[0]->payload->{run_after_build} // [] },
 );
 
 =attr run_after_release
@@ -476,10 +484,14 @@ To not do anything:
 =cut
 
 has run_after_release => (
-    is      => 'ro',
-    isa     => 'ArrayRef',
-    lazy    => 1,
-    default => sub { exists $_[0]->payload->{run_after_release} ? $_[0]->payload->{run_after_release} : [ 'cpanm ./%d' ] },
+  is      => 'ro',
+  isa     => 'ArrayRef',
+  lazy    => 1,
+  default => sub {
+    exists $_[0]->payload->{run_after_release}
+        ? $_[0]->payload->{run_after_release}
+        : ['cpanm ./%d'];
+  },
 );
 
 =attr additional_test
@@ -510,15 +522,16 @@ By default the following tests are executed:
 * L<NamingTests|Dist::Zilla::Plugin::Author::HAYOBAAN::NamingTests> -- Checks names follow Perl's naming conventions
 * L<PodStructureTests|Dist::Zilla::Plugin::Author::HAYOBAAN::PodStructureTests> -- Checks the pod sections, authors and e-mail addresses
 * L<HelpTests|Dist::Zilla::Plugin::Author::HAYOBAAN::HelpTests> -- Checks every script shows its help and version
+* L<CheckPerlTidy|Dist::Zilla::Plugin::Author::HAYOBAAN::CheckPerlTidy> -- Checks the Perl code is laid out as perltidy lays it out
 * L<Test::Synopsis|Dist::Zilla::Plugin::Test::Synopsis> -- Checks the pod synopsis
 
 =cut
 
 has additional_test => (
-    is      => 'ro',
-    isa     => 'ArrayRef[Str]',
-    lazy    => 1,
-    default => sub { $_[0]->payload->{additional_test} // [] },
+  is      => 'ro',
+  isa     => 'ArrayRef[Str]',
+  lazy    => 1,
+  default => sub { $_[0]->payload->{additional_test} // [] },
 );
 
 =attr disable_test
@@ -530,10 +543,10 @@ Default: I<none> (i.e., run all default and L</additional_test> tests).
 =cut
 
 has disable_test => (
-    is      => 'ro',
-    isa     => 'ArrayRef[Str]',
-    lazy    => 1,
-    default => sub { $_[0]->payload->{disable_test} // [] },
+  is      => 'ro',
+  isa     => 'ArrayRef[Str]',
+  lazy    => 1,
+  default => sub { $_[0]->payload->{disable_test} // [] },
 );
 
 =attr max_target_perl
@@ -548,10 +561,10 @@ Default: C<5.006>
 =cut
 
 has max_target_perl => (
-    is      => 'ro',
-    isa     => 'Str',
-    lazy    => 1,
-    default => sub { $_[0]->payload->{max_target_perl} // '5.006' },
+  is      => 'ro',
+  isa     => 'Str',
+  lazy    => 1,
+  default => sub { $_[0]->payload->{max_target_perl} // '5.006' },
 );
 
 =attr naming_package_exemptions
@@ -563,10 +576,10 @@ L<Dist::Zilla::Plugin::Author::HAYOBAAN::NamingTests>.
 =cut
 
 has naming_package_exemptions => (
-    is      => 'ro',
-    isa     => 'Str',
-    lazy    => 1,
-    default => sub { $_[0]->payload->{naming_package_exemptions} // '' },
+  is      => 'ro',
+  isa     => 'Str',
+  lazy    => 1,
+  default => sub { $_[0]->payload->{naming_package_exemptions} // '' },
 );
 
 =attr naming_subroutine_exemptions
@@ -578,10 +591,10 @@ L<Dist::Zilla::Plugin::Author::HAYOBAAN::NamingTests>.
 =cut
 
 has naming_subroutine_exemptions => (
-    is      => 'ro',
-    isa     => 'Str',
-    lazy    => 1,
-    default => sub { $_[0]->payload->{naming_subroutine_exemptions} // '' },
+  is      => 'ro',
+  isa     => 'Str',
+  lazy    => 1,
+  default => sub { $_[0]->payload->{naming_subroutine_exemptions} // '' },
 );
 
 =attr surgical
@@ -596,10 +609,10 @@ Default: I<false>
 =cut
 
 has surgicalpod => (
-    is      => 'ro',
-    isa     => 'Str',
-    lazy    => 1,
-    default => sub { $_[0]->payload->{surgicalpod} // 0 },
+  is      => 'ro',
+  isa     => 'Str',
+  lazy    => 1,
+  default => sub { $_[0]->payload->{surgicalpod} // 0 },
 );
 
 =attr weaver_config
@@ -611,10 +624,10 @@ Default: C<@Author::HAYOBAAN>.
 =cut
 
 has weaver_config => (
-    is      => 'ro',
-    isa     => 'Str',
-    lazy    => 1,
-    default => sub { $_[0]->payload->{weaver_config} // '@Author::HAYOBAAN' },
+  is      => 'ro',
+  isa     => 'Str',
+  lazy    => 1,
+  default => sub { $_[0]->payload->{weaver_config} // '@Author::HAYOBAAN' },
 );
 
 =attr tag_format
@@ -627,10 +640,10 @@ Default: C<v%v%t>
 =cut
 
 has tag_format => (
-    is      => 'ro',
-    isa     => 'Str',
-    lazy    => 1,
-    default => sub { $_[0]->payload->{tag_format} // 'v%v%t' },
+  is      => 'ro',
+  isa     => 'Str',
+  lazy    => 1,
+  default => sub { $_[0]->payload->{tag_format} // 'v%v%t' },
 );
 
 =attr version_regexp
@@ -647,64 +660,66 @@ repositories).
 =cut
 
 has version_regexp => (
-    is      => 'ro',
-    isa     => 'Str',
-    lazy    => 1,
-    default => sub { $_[0]->payload->{version_regexp} // '^v?([\d.]+(?:_\d+)?)(?:-TRIAL)?$' },
+  is      => 'ro',
+  isa     => 'Str',
+  lazy    => 1,
+  default => sub { $_[0]->payload->{version_regexp} // '^v?([\d.]+(?:_\d+)?)(?:-TRIAL)?$' },
 );
 
 ################################################################################
 
 # List of files to copy to the root after they were built.
 has copy_build_files => (
-    is  => 'ro',
-    isa => 'ArrayRef[Str]',
-    lazy => 1,
-    default => sub { [ ($_[0]->use_modulebuild ? qw(Build.PL) : ()),
-                       ($_[0]->use_makemaker ? qw(Makefile.PL) : ()),
-                       qw(README README.md) ] },
+  is      => 'ro',
+  isa     => 'ArrayRef[Str]',
+  lazy    => 1,
+  default => sub { [
+    ($_[0]->use_modulebuild ? qw(Build.PL) : ()),
+    ($_[0]->use_makemaker ? qw(Makefile.PL) : ()),
+    qw(README README.md)
+  ] },
 );
 
 # Files to exclude from gatherer
 has exclude_files => (
-    is  => 'ro',
-    isa => 'ArrayRef[Str]',
-    lazy => 1,
-    default => sub { [
-        @{$_[0]->copy_build_files},
-        qw(MANIFEST appveyor.yml),
-    ] },
+  is      => 'ro',
+  isa     => 'ArrayRef[Str]',
+  lazy    => 1,
+  default => sub { [
+    @{ $_[0]->copy_build_files },
+    qw(MANIFEST appveyor.yml),
+  ] },
 );
 
 # Files that can be "dirty"
 has allow_dirty => (
-    is  => 'ro',
-    isa => 'ArrayRef[Str]',
-    lazy => 1,
-    default => sub { [
-        @{$_[0]->copy_build_files},
-        qw(dist.ini Changes),
-    ] },
+  is      => 'ro',
+  isa     => 'ArrayRef[Str]',
+  lazy    => 1,
+  default => sub { [
+    @{ $_[0]->copy_build_files },
+    qw(dist.ini Changes),
+  ] },
 );
 
 # Directories that should not be indexed
 has meta_no_index_dirs => (
-    is  => 'ro',
-    isa => 'ArrayRef[Str]',
-    lazy => 1,
-    default => sub { [ qw(corpus) ] },
+  is      => 'ro',
+  isa     => 'ArrayRef[Str]',
+  lazy    => 1,
+  default => sub { [qw(corpus)] },
 );
 
 sub _is_disabled {
-    my $self = shift;
-    my $plugin = shift;
-    return grep { $_ eq $plugin } @{$self->disable_test}
+  my $self = shift;
+  my $plugin = shift;
+  return grep { $_ eq $plugin } @{ $self->disable_test };
 }
 
 # Helper function to add a test, checks for disabled tests
 sub _add_test {
-    my $self = shift;
-    return grep { ! $self->_is_disabled(ref $_ ? $_->[0] : $_) } @_;
+  my $self = shift;
+  return grep { !$self->_is_disabled(ref $_ ? $_->[0] : $_) } @_;
 }
 
 =for Pod::Coverage configure
@@ -713,275 +728,323 @@ sub _add_test {
 
 # Returns the value of a boolean command-line option
 sub _get_boolean_command_line_option {
-    my $option = $_[0];
-    my @result = grep { /^--(no-)?(?:$option)$/ } @ARGV;
-    return @result ? $result[-1] !~ /^--no-/ : undef;
+  my $option = $_[0];
+  my @result = grep { /^--(no-)?(?:$option)$/ } @ARGV;
+  return @result ? $result[-1] !~ /^--no-/ : undef;
 }
 
 sub configure {
-    my $self = shift;
+  my $self = shift;
 
-    {
-        # Command-line argument processing
+  {
+    # Command-line argument processing
 
-        # Local-release-only
-        my $local = _get_boolean_command_line_option('local|local-only|local-release|local-release-only');
-        $self->local_release_only($local) if defined $local;
+    # Local-release-only
+    my $local =
+        _get_boolean_command_line_option('local|local-only|local-release|local-release-only');
+    $self->local_release_only($local) if defined $local;
 
-        # Make-developer-release
-        my $developer = _get_boolean_command_line_option('dev|developer|developer-release|make-developer-release');
-        $self->make_developer_release($developer) if defined $developer;
+    # Make-developer-release
+    my $developer =
+        _get_boolean_command_line_option('dev|developer|developer-release|make-developer-release');
+    $self->make_developer_release($developer) if defined $developer;
 
-        # Make-stable-release
-        my $stable = _get_boolean_command_line_option('stable|stable-release|make-stable-release');
-        $self->make_stable_release($stable) if defined $stable;
+    # Make-stable-release
+    my $stable = _get_boolean_command_line_option('stable|stable-release|make-stable-release');
+    $self->make_stable_release($stable) if defined $stable;
 
-        # Keep-version
-        my $keep = _get_boolean_command_line_option('keep|keep-version');
-        $self->keep_version($keep) if defined $keep;
-    }
+    # Keep-version
+    my $keep = _get_boolean_command_line_option('keep|keep-version');
+    $self->keep_version($keep) if defined $keep;
+  }
 
-    return $self->add_plugins(
-        #### Version ####
-        $self->no_git ? (
-            # Provide automatic version based on date
-            'AutoVersion'
-        ) : (
-            # Provide a version number by bumping the last git release tag
-            [
-                'Author::HAYOBAAN::NextVersion' => {
-                    first_version         => '0.001',                    # First version = 0.001
-                    version_by_branch     => 0,                          # Set to 1 if doing maintenance branch
-                    version_regexp        => $self->version_regexp,      # Regexp for version format
-                    include_developer_version => $self->make_developer_release, # Developer release?
-                    remove_developer_version  => $self->make_stable_release,    # Force stable release?
-                    keep_version              => $self->keep_version,           # Keep release number?
-                },
-            ],
-        ),
+  return $self->add_plugins(
+    #### Version ####
+    $self->no_git
+    ? (
+      # Provide automatic version based on date
+      'AutoVersion'
+        )
+    : (
+      # Provide a version number by bumping the last git release tag
+      [
+        'Author::HAYOBAAN::NextVersion' => {
+          first_version             => '0.001', # First version = 0.001
+          version_by_branch         => 0, # Set to 1 if doing maintenance branch
+          version_regexp            => $self->version_regexp, # Regexp for version format
+          include_developer_version => $self->make_developer_release, # Developer release?
+          remove_developer_version  => $self->make_stable_release, # Force stable release?
+          keep_version              => $self->keep_version, # Keep release number?
+        },
+      ],
+    ),
 
-        # Adds version to file (no line insertion, using our)
-        'OurPkgVersion',
+    # Adds version to file (no line insertion, using our)
+    'OurPkgVersion',
 
-        #### Gather & Prune ####
-        # Gather files to include
-        [ $self->no_git ? 'GatherDir' : 'Git::GatherDir' => { exclude_filename => $self->exclude_files } ],
-        # Remove cruft
-        'PruneCruft',
-        # Skip files in MANIFEST.SKIP
-        'ManifestSkip',
+    #### Gather & Prune ####
+    # Gather files to include
+    [
+      $self->no_git ? 'GatherDir' : 'Git::GatherDir' => { exclude_filename => $self->exclude_files }
+    ],
+    # Remove cruft
+    'PruneCruft',
+    # Skip files in MANIFEST.SKIP
+    'ManifestSkip',
 
-        #### PodWeaver ####
-        # Automatically extends POD
-        [
-            ($self->surgicalpod ? 'SurgicalPodWeaver' : 'PodWeaver') => {
-                config_plugin      => $self->weaver_config,
-                replacer           => 'replace_with_comment',
-                post_code_replacer => 'replace_with_nothing',
-            }
-        ],
+    #### PodWeaver ####
+    # Automatically extends POD
+    [
+      ($self->surgicalpod ? 'SurgicalPodWeaver' : 'PodWeaver') => {
+        config_plugin      => $self->weaver_config,
+        replacer           => 'replace_with_comment',
+        post_code_replacer => 'replace_with_nothing',
+      }
+    ],
 
-        #### Distribution Files & Metadata ####
-        # Create README and README.md from POD
-        [ 'ReadmeAnyFromPod', 'Text' ],
-        [ 'ReadmeAnyFromPod', 'Markdown', { type => 'markdown', filename => 'README.md' } ],
+    #### Distribution Files & Metadata ####
+    # Create README and README.md from POD
+    ['ReadmeAnyFromPod', 'Text'],
+    ['ReadmeAnyFromPod', 'Markdown', { type => 'markdown', filename => 'README.md' }],
 
-        $self->is_github_hosted ? (
-            # Create a LICENSE file
-            'License',
-            # Create an INSTALL file
-            'InstallGuide',
-        ) : (),
+    $self->is_github_hosted
+    ? (
+      # Create a LICENSE file
+      'License',
+      # Create an INSTALL file
+      'InstallGuide',
+        )
+    : (),
 
-        # Automatically determine minimum perl version
-        'MinimumPerl',
-        # Automatically determine prerequisites
-        'AutoPrereqs',
+    # Automatically determine minimum perl version
+    'MinimumPerl',
+    # Automatically determine prerequisites
+    'AutoPrereqs',
 
-        # Do not index certain dirs",
-        [ 'MetaNoIndex' => { dir => $self->meta_no_index_dirs } ],
+    # Do not index certain dirs",
+    ['MetaNoIndex' => { dir => $self->meta_no_index_dirs }],
 
-        $self->is_github_hosted ? (
-            # Add GitHub metadata",
-            'GitHub::Meta',
-            # Add META.json",
-            'MetaJSON',
-            # Add META.yml",
-            'MetaYAML',
-            # Add provided Packages to META.*",
-            'MetaProvides::Package',
-            # Add provided Classes to META.*",
-            'MetaProvides::Class',
-        ) : (),
+    $self->is_github_hosted
+    ? (
+      # Add GitHub metadata",
+      'GitHub::Meta',
+      # Add META.json",
+      'MetaJSON',
+      # Add META.yml",
+      'MetaYAML',
+      # Add provided Packages to META.*",
+      'MetaProvides::Package',
+      # Add provided Classes to META.*",
+      'MetaProvides::Class',
+        )
+    : (),
 
-        #### Build System ####
-        # Install content of bin directory as executables
-        'ExecDir',
-        # Install content of share directory as sharedir
-        'ShareDir',
-        $self->use_makemaker ? (
-            # Build a Makefile.PL that uses ExtUtils::MakeMaker
-            [ 'MakeMaker', { default_jobs => 9 } ],
-            # Name the manual, the version, and the date in the man pages MakeMaker makes
-            'Author::HAYOBAAN::ManPages',
-        ) : (),
-        $self->use_modulebuild ? (
-            # Build a Build.PL that uses Module::Build
-            'ModuleBuild',
-        ) : (),
+    #### Build System ####
+    # Install content of bin directory as executables
+    'ExecDir',
+    # Install content of share directory as sharedir
+    'ShareDir',
+    $self->use_makemaker
+    ? (
+      # Build a Makefile.PL that uses ExtUtils::MakeMaker
+      ['MakeMaker', { default_jobs => 9 }],
+      # Name the manual, the version, and the date in the man pages MakeMaker makes
+      'Author::HAYOBAAN::ManPages',
+        )
+    : (),
+    $self->use_modulebuild
+    ? (
+      # Build a Build.PL that uses Module::Build
+      'ModuleBuild',
+        )
+    : (),
 
-        # Add Manifest
-        'Manifest',
+    # Add Manifest
+    'Manifest',
 
-        #### After Build ####
-        # Copy/move specific files after building them
-        [ 'CopyFilesFromBuild' => { copy => $self->copy_build_files } ],
+    #### After Build ####
+    # Copy/move specific files after building them
+    ['CopyFilesFromBuild' => { copy => $self->copy_build_files }],
 
-        @{$self->run_after_build} ? (
-            # Run specified commands
-            [ 'Run::AfterBuild' => { run => $self->run_after_build } ],
-        ) : (),
+    @{ $self->run_after_build }
+    ? (
+      # Run specified commands
+      ['Run::AfterBuild' => { run => $self->run_after_build }],
+        )
+    : (),
 
-        $self->is_github_hosted && $self->is_cpan ? (
-            # Add status badges to README.md
-            [ 'GitHubREADME::Badge' => { ':version' => '0.16', badges => [ qw(cpants) ] } ],
-        ) : (),
+    $self->is_github_hosted && $self->is_cpan
+    ? (
+      # Add status badges to README.md
+      ['GitHubREADME::Badge' => { ':version' => '0.16', badges => [qw(cpants)] }],
+        )
+    : (),
 
-        #### Before Release Tests ####
-        !$self->local_release_only ? (
-            # Check if Changes file has content
-            'CheckChangesHasContent',
-        ) : (),
-        # Check that the copyright year is up to date, unless the release keeps the version
-        !$self->keep_version ? $self->_add_test('Author::HAYOBAAN::CheckCopyrightYear') : (),
+    #### Before Release Tests ####
+    !$self->local_release_only
+    ? (
+      # Check if Changes file has content
+      'CheckChangesHasContent',
+        )
+    : (),
+    # Check that the copyright year is up to date, unless the release keeps the version
+    !$self->keep_version ? $self->_add_test('Author::HAYOBAAN::CheckCopyrightYear') : (),
 
-        !$self->no_git && !$self->local_release_only ? (
-            # Check if we're on the correct git branch
-            'Git::CheckFor::CorrectBranch',
-            # Check git repository for uncommitted files before releasing
-            [ 'Git::Check' => { allow_dirty => $self->allow_dirty } ],
-            $self->is_cpan ? (
-                # Check resources section of meta files
-                'CheckMetaResources',
-                # Check if prereqs are available on CPAN
-                'CheckPrereqsIndexed',
-            ) : (),
-        ) : (),
+    !$self->no_git && !$self->local_release_only
+    ? (
+      # Check if we're on the correct git branch
+      'Git::CheckFor::CorrectBranch',
+      # Check git repository for uncommitted files before releasing
+      ['Git::Check' => { allow_dirty => $self->allow_dirty }],
+      $self->is_cpan
+      ? (
+        # Check resources section of meta files
+        'CheckMetaResources',
+        # Check if prereqs are available on CPAN
+        'CheckPrereqsIndexed',
+          )
+      : (),
+        )
+    : (),
 
-        # Extra test (gatherdir) Checks if perl code compiles correctly
-        $self->_add_test('Test::Compile'),
+    # Extra test (gatherdir) Checks if perl code compiles correctly
+    $self->_add_test('Test::Compile'),
 
-        # Extra tests (author) Checks Perl source code for best-practices
-        $self->_add_test('Test::Perl::Critic'),
-        # Checks names follow Perl's naming conventions
-        $self->_add_test([ 'Author::HAYOBAAN::NamingTests' => {
-            package_exemptions    => $self->naming_package_exemptions,
-            subroutine_exemptions => $self->naming_subroutine_exemptions,
-        } ]),
-        # Checks line endings
-        $self->_add_test('Test::EOL'),
-        # Checks for the use of tabs
-        $self->_add_test('Test::NoTabs'),
+    # Extra tests (author) Checks Perl source code for best-practices
+    $self->_add_test('Test::Perl::Critic'),
+    # Checks names follow Perl's naming conventions
+    $self->_add_test([
+      'Author::HAYOBAAN::NamingTests' => {
+        package_exemptions    => $self->naming_package_exemptions,
+        subroutine_exemptions => $self->naming_subroutine_exemptions,
+      }
+    ]),
+    # Checks the Perl code is laid out as perltidy lays it out
+    $self->_add_test('Author::HAYOBAAN::CheckPerlTidy'),
+    # Checks line endings
+    $self->_add_test('Test::EOL'),
+    # Checks for the use of tabs
+    $self->_add_test('Test::NoTabs'),
 
-        # Extra tests (release) Checks to see if each module has the correct version set
-        $self->_add_test('Test::Version'),
-        # Checks the minimum perl version
-        $self->_add_test([ 'Test::MinimumVersion' => { max_target_perl => $self->max_target_perl } ]),
-        # Checks source encoding
-        $self->_add_test('MojibakeTests'),
-        # Checks the Kwalitee
-        $self->_add_test([ 'Test::Kwalitee' => { $self->is_github_hosted ? () : (skiptest => [ qw(has_meta_yml) ]) } ]),
-        # Checks portability of code
-        $self->_add_test('Test::Portability'),
-        # Checks for unused variables in modules
-        $self->_add_test('Test::UnusedVars'),
-        # Checks for unused variables in scripts
-        $self->_add_test('Author::HAYOBAAN::ScriptUnusedVarsTests'),
-        !$self->local_release_only ? (
-            # Validation of the Changes file
-            $self->_add_test('Test::CPAN::Changes'),
-        ) : (),
-        # Validation of the MANIFEST file
-        $self->_add_test('Test::DistManifest'),
+    # Extra tests (release) Checks to see if each module has the correct version set
+    $self->_add_test('Test::Version'),
+    # Checks the minimum perl version
+    $self->_add_test(['Test::MinimumVersion' => { max_target_perl => $self->max_target_perl }]),
+    # Checks source encoding
+    $self->_add_test('MojibakeTests'),
+    # Checks the Kwalitee
+    $self->_add_test(
+      ['Test::Kwalitee' => { $self->is_github_hosted ? () : (skiptest => [qw(has_meta_yml)]) }]
+    ),
+    # Checks portability of code
+    $self->_add_test('Test::Portability'),
+    # Checks for unused variables in modules
+    $self->_add_test('Test::UnusedVars'),
+    # Checks for unused variables in scripts
+    $self->_add_test('Author::HAYOBAAN::ScriptUnusedVarsTests'),
+    !$self->local_release_only
+    ? (
+      # Validation of the Changes file
+      $self->_add_test('Test::CPAN::Changes'),
+        )
+    : (),
+    # Validation of the MANIFEST file
+    $self->_add_test('Test::DistManifest'),
 
-        $self->is_github_hosted ? (
-            # Validation of the META.json file
-            $self->_add_test('Test::CPAN::Meta::JSON'),
-            # Validation of the META.yml file
-            $self->_add_test('MetaTests'),
-        ) : (),
+    $self->is_github_hosted
+    ? (
+      # Validation of the META.json file
+      $self->_add_test('Test::CPAN::Meta::JSON'),
+      # Validation of the META.yml file
+      $self->_add_test('MetaTests'),
+        )
+    : (),
 
-        # Checks pod syntax
-        $self->_add_test('PodSyntaxTests'),
-        # Checks pod coverage
-        $self->_add_test('PodCoverageTests'),
-        # Checks pod links
-        $self->_add_test('Author::HAYOBAAN::LinkCheck'),
-        # Checks the pod sections, authors, and e-mail addresses
-        $self->_add_test('Author::HAYOBAAN::PodStructureTests'),
-        # Checks every script shows its help and version
-        $self->_add_test('Author::HAYOBAAN::HelpTests'),
-        # Checks the pod synopsis
-        $self->_add_test('Test::Synopsis'),
+    # Checks pod syntax
+    $self->_add_test('PodSyntaxTests'),
+    # Checks pod coverage
+    $self->_add_test('PodCoverageTests'),
+    # Checks pod links
+    $self->_add_test('Author::HAYOBAAN::LinkCheck'),
+    # Checks the pod sections, authors, and e-mail addresses
+    $self->_add_test('Author::HAYOBAAN::PodStructureTests'),
+    # Checks every script shows its help and version
+    $self->_add_test('Author::HAYOBAAN::HelpTests'),
+    # Checks the pod synopsis
+    $self->_add_test('Test::Synopsis'),
 
-        # Add the additional tests specified
-        @{$self->additional_test} ? $self->_add_test(@{$self->additional_test}) : (),
+    # Add the additional tests specified
+    @{ $self->additional_test } ? $self->_add_test(@{ $self->additional_test }) : (),
 
-        #### Run tests ####
-        # Run provided tests in /t directory before releasing
-        'TestRelease',
-        # Run the extra tests
-        [ 'RunExtraTests' => { default_jobs => 9 } ],
+    #### Run tests ####
+    # Run provided tests in /t directory before releasing
+    'TestRelease',
+    # Run the extra tests
+    ['RunExtraTests' => { default_jobs => 9 }],
 
-        #### Release ####
-        !$self->local_release_only ? (
-            # Prompt for confirmation before releasing
-            'ConfirmRelease',
-        ) : (),
-        $self->is_cpan && !$self->local_release_only ? (
-            # Upload release to CPAN,
-            'UploadToCPAN',
-        ) : (
-            # Fake release
-            'FakeRelease',
-        ),
+    #### Release ####
+    !$self->local_release_only
+    ? (
+      # Prompt for confirmation before releasing
+      'ConfirmRelease',
+        )
+    : (),
+    $self->is_cpan && !$self->local_release_only
+    ? (
+      # Upload release to CPAN,
+      'UploadToCPAN',
+        )
+    : (
+      # Fake release
+      'FakeRelease',
+    ),
 
-        #### After release ###
-        !$self->local_release_only ? (
-            # Update the next release number in the changelog
-            [ 'NextRelease' => { format => '%-9v %{yyyy-MM-dd}d' } ],
-        ) : (),
+    #### After release ###
+    !$self->local_release_only
+    ? (
+      # Update the next release number in the changelog
+      ['NextRelease' => { format => '%-9v %{yyyy-MM-dd}d' }],
+        )
+    : (),
 
-        !$self->no_git && !$self->local_release_only ? (
-            # Commit dirty files
-            [ 'Git::Commit' => { allow_dirty => $self->allow_dirty } ],
-            # Tag the new version
-            [
-                'Git::Tag' => {
-                    tag_format  => $self->tag_format,
-                    tag_message => 'Released ' . $self->tag_format,
-                }
-            ],
-        ) : (),
+    !$self->no_git && !$self->local_release_only
+    ? (
+      # Commit dirty files
+      ['Git::Commit' => { allow_dirty => $self->allow_dirty }],
+      # Tag the new version
+      [
+        'Git::Tag' => {
+          tag_format  => $self->tag_format,
+          tag_message => 'Released ' . $self->tag_format,
+        }
+      ],
+        )
+    : (),
 
-        $self->is_github_hosted && @{$self->git_remote} && !$self->local_release_only ? (
-            # Push current branch
-            [ 'Git::Push', { push_to => $self->git_remote } ],
-        ) : (),
+    $self->is_github_hosted && @{ $self->git_remote } && !$self->local_release_only
+    ? (
+      # Push current branch
+      ['Git::Push', { push_to => $self->git_remote }],
+        )
+    : (),
 
-        $self->is_cpan && !$self->local_release_only ? (
-            # Update GitHub repository info on release
-            [ 'GitHub::Update' => { metacpan => 1 } ]
-        ) : (),
+    $self->is_cpan && !$self->local_release_only
+    ? (
+      # Update GitHub repository info on release
+      ['GitHub::Update' => { metacpan => 1 }]
+        )
+    : (),
 
-        @{$self->run_after_release} ? (
-            # Install the release
-            [ 'Run::AfterRelease' => { run => $self->run_after_release } ],
-        ) : (),
+    @{ $self->run_after_release }
+    ? (
+      # Install the release
+      ['Run::AfterRelease' => { run => $self->run_after_release }],
+        )
+    : (),
 
-        # Cleanup
-        'Clean',
-    );
+    # Cleanup
+    'Clean',
+  );
 }
 
 __PACKAGE__->meta->make_immutable;

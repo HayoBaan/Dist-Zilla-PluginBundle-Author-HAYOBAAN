@@ -6,31 +6,32 @@ use warnings;
 # VERSION
 
 use Moose;
-with 'Dist::Zilla::Role::FileGatherer',
-     'Dist::Zilla::Role::PrereqSource';
+with 'Dist::Zilla::Role::FileGatherer', 'Dist::Zilla::Role::PrereqSource';
 
 use Dist::Zilla::File::InMemory;
 use Data::Section 0.004 -setup;
 
 sub gather_files {
-    my $self = shift;
+  my $self = shift;
 
-    $self->add_file(Dist::Zilla::File::InMemory->new(
-        name    => 'xt/author/unused-vars-scripts.t',
-        content => ${ $self->section_data('xt/author/unused-vars-scripts.t') },
-    ));
-    return;
+  $self->add_file(Dist::Zilla::File::InMemory->new(
+    name    => 'xt/author/unused-vars-scripts.t',
+    content => ${ $self->section_data('xt/author/unused-vars-scripts.t') },
+  ));
+  return;
 }
 
 sub register_prereqs {
-    my $self = shift;
+  my $self = shift;
 
-    return $self->zilla->register_prereqs(
-        { type  => 'requires',
-          phase => 'develop', },
-        'Test::Perl::Critic' => '0',
-        'Perl::Critic::Policy::Variables::ProhibitUnusedVarsStricter' => '0',
-    );
+  return $self->zilla->register_prereqs(
+    {
+      type  => 'requires',
+      phase => 'develop',
+    },
+    'Test::Perl::Critic'                                          => '0',
+    'Perl::Critic::Policy::Variables::ProhibitUnusedVarsStricter' => '0',
+  );
 }
 
 =pod

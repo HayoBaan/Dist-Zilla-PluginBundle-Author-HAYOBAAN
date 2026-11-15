@@ -118,64 +118,65 @@ HAYOBAAN's L<Dist::Zilla> setup):
 =cut
 
 use Pod::Weaver::Config::Assembler;
-sub _exp { return Pod::Weaver::Config::Assembler->expand_package( $_[0] ) }
+sub _exp { return Pod::Weaver::Config::Assembler->expand_package($_[0]) }
 
 # Required non-core Pod Weaver modules
 use Pod::Elemental::Transformer::List ();
 use Pod::Elemental::PerlMunger ();
 
 sub mvp_bundle_config {
-    my @plugins;
-    push @plugins, (
-        [ '@HAYOBAAN/CorePrep',       _exp('@CorePrep'),       {} ],
+  my @plugins;
+  push @plugins, (
+    ['@HAYOBAAN/CorePrep', _exp('@CorePrep'), {}],
 
-        [ '@HAYOBAAN/SingleEncoding', _exp('-SingleEncoding'), {} ],
-        [ '@HAYOBAAN/List',           _exp('-Transformer'),    { 'transformer' => 'List' } ],
+    ['@HAYOBAAN/SingleEncoding', _exp('-SingleEncoding'), {}],
+    ['@HAYOBAAN/List', _exp('-Transformer'), { 'transformer' => 'List' }],
 
-        [ '@HAYOBAAN/Name',           _exp('Name'),            {} ],
-        [ '@HAYOBAAN/Version',        _exp('Version'),         {} ],
+    ['@HAYOBAAN/Name', _exp('Name'), {}],
+    ['@HAYOBAAN/Version', _exp('Version'), {}],
 
-        [ '@HAYOBAAN/Prelude',        _exp('Region'),          { region_name => 'prelude' } ],
+    ['@HAYOBAAN/Prelude', _exp('Region'), { region_name => 'prelude' }],
 
-        [ '@HAYOBAAN/Synopsis',       _exp('Generic'),         { header      => 'SYNOPSIS' } ],
-        [ '@HAYOBAAN/Description',    _exp('Generic'),         { header      => 'DESCRIPTION' } ],
-        [ '@HAYOBAAN/Overview',       _exp('Generic'),         { header      => 'OVERVIEW' } ],
-        [ '@HAYOBAAN/Usage',          _exp('Generic'),         { header      => 'USAGE' } ],
-        [ '@HAYOBAAN/Options',        _exp('Generic'),         { header      => 'OPTIONS' } ],
-    );
+    ['@HAYOBAAN/Synopsis', _exp('Generic'), { header => 'SYNOPSIS' }],
+    ['@HAYOBAAN/Description', _exp('Generic'), { header => 'DESCRIPTION' }],
+    ['@HAYOBAAN/Overview', _exp('Generic'), { header => 'OVERVIEW' }],
+    ['@HAYOBAAN/Usage', _exp('Generic'), { header => 'USAGE' }],
+    ['@HAYOBAAN/Options', _exp('Generic'), { header => 'OPTIONS' }],
+  );
 
-    for my $plugin (
-        [ 'Requirements',     _exp('Collect'), { command => 'requires' } ],
-        [ 'Variables',        _exp('Collect'), { command => 'var' } ],
-        [ 'Functions',        _exp('Collect'), { command => 'func' } ],
-        [ 'Class Attributes', _exp('Collect'), { command => 'c_attr' } ],
-        [ 'Attributes',       _exp('Collect'), { command => 'attr' } ],
-        [ 'Constructors',     _exp('Collect'), { command => 'construct' } ],
-        [ 'Class Methods',    _exp('Collect'), { command => 'c_method' } ],
-        [ 'Methods',          _exp('Collect'), { command => 'method' } ],
-    ) {
-        $plugin->[2]{header} = uc $plugin->[0];
-        push @plugins, $plugin;
-    }
+  for my $plugin (
+    ['Requirements', _exp('Collect'), { command => 'requires' }],
+    ['Variables', _exp('Collect'), { command => 'var' }],
+    ['Functions', _exp('Collect'), { command => 'func' }],
+    ['Class Attributes', _exp('Collect'), { command => 'c_attr' }],
+    ['Attributes', _exp('Collect'), { command => 'attr' }],
+    ['Constructors', _exp('Collect'), { command => 'construct' }],
+    ['Class Methods', _exp('Collect'), { command => 'c_method' }],
+    ['Methods', _exp('Collect'), { command => 'method' }],
+      )
+  {
+    $plugin->[2]{header} = uc $plugin->[0];
+    push @plugins, $plugin;
+  }
 
-    push @plugins, (
-        [ '@HAYOBAAN/Leftovers',     _exp('Leftovers'),              {} ],
+  push @plugins, (
+    ['@HAYOBAAN/Leftovers', _exp('Leftovers'), {}],
 
-        [ '@HAYOBAAN/postlude',      _exp('Region'),                 { region_name => 'postlude' } ],
+    ['@HAYOBAAN/postlude', _exp('Region'), { region_name => 'postlude' }],
 
-        [ '@HAYOBAAN/Bugs',          _exp('Author::HAYOBAAN::Bugs'), {} ],
+    ['@HAYOBAAN/Bugs', _exp('Author::HAYOBAAN::Bugs'), {}],
 
-        [ '@HAYOBAAN/Stability',     _exp('Generic'),                { header      => 'STABILITY' } ],
-        [ '@HAYOBAAN/Compatibility', _exp('Generic'),                { header      => 'COMPATIBILITY' } ],
+    ['@HAYOBAAN/Stability', _exp('Generic'), { header => 'STABILITY' }],
+    ['@HAYOBAAN/Compatibility', _exp('Generic'), { header => 'COMPATIBILITY' }],
 
-        [ '@HAYOBAAN/SeeAlso',       _exp('Generic'),                { header      => 'SEE ALSO' } ],
-        [ '@HAYOBAAN/Credits',       _exp('Generic'),                { header      => 'CREDITS' } ],
+    ['@HAYOBAAN/SeeAlso', _exp('Generic'), { header => 'SEE ALSO' }],
+    ['@HAYOBAAN/Credits', _exp('Generic'), { header => 'CREDITS' }],
 
-        [ '@HAYOBAAN/Authors',       _exp('Authors'),                {} ],
-        [ '@HAYOBAAN/Legal',         _exp('Legal'),                  {} ],
-      );
+    ['@HAYOBAAN/Authors', _exp('Authors'), {}],
+    ['@HAYOBAAN/Legal', _exp('Legal'), {}],
+  );
 
-    return @plugins;
+  return @plugins;
 }
 
 1;

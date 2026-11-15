@@ -6,31 +6,32 @@ use warnings;
 # VERSION
 
 use Moose;
-with 'Dist::Zilla::Role::FileGatherer',
-     'Dist::Zilla::Role::PrereqSource';
+with 'Dist::Zilla::Role::FileGatherer', 'Dist::Zilla::Role::PrereqSource';
 
 use Dist::Zilla::File::InMemory;
 use Data::Section 0.004 -setup;
 
 sub gather_files {
-    my $self = shift;
+  my $self = shift;
 
-    $self->add_file(Dist::Zilla::File::InMemory->new(
-        name    => 'xt/author/help.t',
-        content => ${ $self->section_data('xt/author/help.t') },
-    ));
-    return;
+  $self->add_file(Dist::Zilla::File::InMemory->new(
+    name    => 'xt/author/help.t',
+    content => ${ $self->section_data('xt/author/help.t') },
+  ));
+  return;
 }
 
 sub register_prereqs {
-    my $self = shift;
+  my $self = shift;
 
-    return $self->zilla->register_prereqs(
-        { type  => 'requires',
-          phase => 'develop', },
-        'File::Temp' => '0',
-        'Test::More' => '0',
-    );
+  return $self->zilla->register_prereqs(
+    {
+      type  => 'requires',
+      phase => 'develop',
+    },
+    'File::Temp' => '0',
+    'Test::More' => '0',
+  );
 }
 
 =pod
@@ -83,7 +84,7 @@ sub read_file {
     my ($file) = @_;
 
     open my $fh, '<', $file or die "Can't read $file: $!";
-    my $content = do { local $/ = undef; <$fh> } // '';
+    my $content = do { local $/ = undef; <$fh> // '' };
     return $content;
 }
 

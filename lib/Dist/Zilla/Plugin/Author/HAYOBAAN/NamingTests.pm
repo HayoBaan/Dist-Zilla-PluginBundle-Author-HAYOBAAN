@@ -7,8 +7,8 @@ use warnings;
 
 use Moose;
 with 'Dist::Zilla::Role::FileGatherer',
-     'Dist::Zilla::Role::TextTemplate',
-     'Dist::Zilla::Role::PrereqSource';
+    'Dist::Zilla::Role::TextTemplate',
+    'Dist::Zilla::Role::PrereqSource';
 
 use Dist::Zilla::File::InMemory;
 use Data::Section 0.004 -setup;
@@ -22,9 +22,9 @@ accept C<File::stat::Extra>, exempt C<stat>. These are added to the policy's own
 =cut
 
 has package_exemptions => (
-    is      => 'ro',
-    isa     => 'Str',
-    default => '',
+  is      => 'ro',
+  isa     => 'Str',
+  default => '',
 );
 
 =attr subroutine_exemptions
@@ -36,34 +36,39 @@ e.g. camelCase aliases kept for backward compatibility. These are added to the p
 =cut
 
 has subroutine_exemptions => (
-    is      => 'ro',
-    isa     => 'Str',
-    default => '',
+  is      => 'ro',
+  isa     => 'Str',
+  default => '',
 );
 
 sub gather_files {
-    my $self = shift;
+  my $self = shift;
 
-    my $template = ${ $self->section_data('xt/author/naming.t') };
-    $self->add_file(Dist::Zilla::File::InMemory->new(
-        name    => 'xt/author/naming.t',
-        content => $self->fill_in_string($template, {
-            package_exemptions    => $self->package_exemptions,
-            subroutine_exemptions => $self->subroutine_exemptions,
-        }),
-    ));
-    return;
+  my $template = ${ $self->section_data('xt/author/naming.t') };
+  $self->add_file(Dist::Zilla::File::InMemory->new(
+    name    => 'xt/author/naming.t',
+    content => $self->fill_in_string(
+      $template,
+      {
+        package_exemptions    => $self->package_exemptions,
+        subroutine_exemptions => $self->subroutine_exemptions,
+      }
+    ),
+  ));
+  return;
 }
 
 sub register_prereqs {
-    my $self = shift;
+  my $self = shift;
 
-    return $self->zilla->register_prereqs(
-        { type  => 'requires',
-          phase => 'develop', },
-        'Test::Perl::Critic' => '0',
-        'Perl::Critic::Policy::NamingConventions::Capitalization' => '0',
-    );
+  return $self->zilla->register_prereqs(
+    {
+      type  => 'requires',
+      phase => 'develop',
+    },
+    'Test::Perl::Critic'                                      => '0',
+    'Perl::Critic::Policy::NamingConventions::Capitalization' => '0',
+  );
 }
 
 =pod

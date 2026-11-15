@@ -11,14 +11,15 @@ with 'Dist::Zilla::Role::InstallTool';
 use POSIX qw(strftime);
 
 sub setup_installer {
-    my $self = shift;
+  my $self = shift;
 
-    my ($makefile) = grep { $_->name eq 'Makefile.PL' } @{ $self->zilla->files };
-    $self->log_fatal('No Makefile.PL found, add this plugin after MakeMaker') if !$makefile;
-    # The date of the build, which is the date of the release, is fixed in Makefile.PL
-    my $date = strftime('%Y-%m-%d', localtime);
-    $makefile->content($makefile->content . ${ $self->section_data('manifypods') } =~ s/\{\{DATE\}\}/$date/r);
-    return;
+  my ($makefile) = grep { $_->name eq 'Makefile.PL' } @{ $self->zilla->files };
+  $self->log_fatal('No Makefile.PL found, add this plugin after MakeMaker') if !$makefile;
+  # The date of the build, which is the date of the release, is fixed in Makefile.PL
+  my $date = strftime('%Y-%m-%d', localtime);
+  $makefile->content(
+    $makefile->content . ${ $self->section_data('manifypods') } =~ s/\{\{DATE\}\}/$date/r);
+  return;
 }
 
 =pod

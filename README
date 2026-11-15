@@ -125,6 +125,8 @@ DESCRIPTION
 
       * Author::HAYOBAAN::HelpTests
 
+      * Author::HAYOBAAN::CheckPerlTidy
+
       * Test::Synopsis
 
       * TestRelease
@@ -397,6 +399,9 @@ ATTRIBUTES
       addresses
 
       * HelpTests -- Checks every script shows its help and version
+
+      * CheckPerlTidy -- Checks the Perl code is laid out as perltidy lays
+      it out
 
       * Test::Synopsis -- Checks the pod synopsis
 

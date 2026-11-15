@@ -1,6 +1,11 @@
 Revision history for Perl module {{$dist->name}}
 
 {{$NEXT}}
+  * Added the Author::HAYOBAAN::CheckPerlTidy plugin: the tests fail when
+    perltidy would change a module, script, or test in the distribution's root.
+    It names the files and the command that lays them out. It uses the profile
+    perltidy finds (.perltidyrc in the root, $PERLTIDY, or ~/.perltidyrc), and
+    is skipped without one
   * Added the Author::HAYOBAAN::ManPages plugin, used with MakeMaker: the man
     pages name their manual ("User Commands" or "Perl Programmers Reference
     Guide"), the script or module with its version, and the release date

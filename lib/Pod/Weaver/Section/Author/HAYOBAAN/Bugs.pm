@@ -47,42 +47,41 @@ has header => (
 =cut
 
 sub weave_section {
-    my ($self, $document, $input) = @_;
+  my ($self, $document, $input) = @_;
 
-    return unless exists $input->{distmeta}{resources}{bugtracker};
+  return unless exists $input->{distmeta}{resources}{bugtracker};
 
-    my $bugtracker = $input->{distmeta}{resources}{bugtracker};
-    my ($web,$mailto) = @{$bugtracker}{qw/web mailto/};
-    return unless defined $web || defined $mailto;
+  my $bugtracker = $input->{distmeta}{resources}{bugtracker};
+  my ($web, $mailto) = @{$bugtracker}{qw/web mailto/};
+  return unless defined $web || defined $mailto;
 
-    my $text = "Please report any bugs or feature requests ";
+  my $text = "Please report any bugs or feature requests ";
 
-    if (defined $web) {
-        $text .= "on the bugtracker\nL<website|$web>";
-        $text .= defined $mailto ? "\n or " : ".\n";
-    }
+  if (defined $web) {
+    $text .= "on the bugtracker\nL<website|$web>";
+    $text .= defined $mailto ? "\n or " : ".\n";
+  }
 
-    if (defined $mailto) {
-        $text .= "by L<email|mailto:$mailto>.\n";
-    }
+  if (defined $mailto) {
+    $text .= "by L<email|mailto:$mailto>.\n";
+  }
 
-    $text .= <<'HERE';
+  $text .= <<'HERE';
 
 When submitting a bug or request, please include a test-file or a
 patch to an existing test-file that illustrates the bug or desired
 feature.
 HERE
 
-    push @{ $document->children },
-        Pod::Elemental::Element::Nested->new({
-            command  => 'head1',
-            content  => $self->header,
-            children => [
-                Pod::Elemental::Element::Pod5::Ordinary->new({ content => $text }),
-            ],
-        });
+  push @{ $document->children }, Pod::Elemental::Element::Nested->new({
+    command  => 'head1',
+    content  => $self->header,
+    children => [
+      Pod::Elemental::Element::Pod5::Ordinary->new({ content => $text }),
+    ],
+  });
 
-    return;
+  return;
 }
 
 __PACKAGE__->meta->make_immutable;

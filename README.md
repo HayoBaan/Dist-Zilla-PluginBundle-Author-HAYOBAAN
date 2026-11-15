@@ -69,6 +69,7 @@ to HAYOBAAN's preferences. The following plugins are (conditionally) installed a
 - [Author::HAYOBAAN::NamingTests](https://metacpan.org/pod/Dist%3A%3AZilla%3A%3APlugin%3A%3AAuthor%3A%3AHAYOBAAN%3A%3ANamingTests)
 - [Author::HAYOBAAN::PodStructureTests](https://metacpan.org/pod/Dist%3A%3AZilla%3A%3APlugin%3A%3AAuthor%3A%3AHAYOBAAN%3A%3APodStructureTests)
 - [Author::HAYOBAAN::HelpTests](https://metacpan.org/pod/Dist%3A%3AZilla%3A%3APlugin%3A%3AAuthor%3A%3AHAYOBAAN%3A%3AHelpTests)
+- [Author::HAYOBAAN::CheckPerlTidy](https://metacpan.org/pod/Dist%3A%3AZilla%3A%3APlugin%3A%3AAuthor%3A%3AHAYOBAAN%3A%3ACheckPerlTidy)
 - [Test::Synopsis](https://metacpan.org/pod/Dist%3A%3AZilla%3A%3APlugin%3A%3ATest%3A%3ASynopsis)
 - [TestRelease](https://metacpan.org/pod/Dist%3A%3AZilla%3A%3APlugin%3A%3ATestRelease)
 - [RunExtraTests](https://metacpan.org/pod/Dist%3A%3AZilla%3A%3APlugin%3A%3ARunExtraTests)
@@ -183,8 +184,8 @@ Note: Overridden by ["make\_stable\_release"](#make_stable_release).
 
 ## make\_stable\_release
 
-Makes a stable version: removes any developer version from the version string before raising it.
-So `0.016_002` becomes `0.017`.
+Makes a stable version: removes any developer version from the version string before raising it. So
+`0.016_002` becomes `0.017`.
 
 `stable` and `stable_release` are synonyms for this setting.
 
@@ -280,6 +281,7 @@ By default the following tests are executed:
 - [NamingTests](https://metacpan.org/pod/Dist%3A%3AZilla%3A%3APlugin%3A%3AAuthor%3A%3AHAYOBAAN%3A%3ANamingTests) -- Checks names follow Perl's naming conventions
 - [PodStructureTests](https://metacpan.org/pod/Dist%3A%3AZilla%3A%3APlugin%3A%3AAuthor%3A%3AHAYOBAAN%3A%3APodStructureTests) -- Checks the pod sections, authors and e-mail addresses
 - [HelpTests](https://metacpan.org/pod/Dist%3A%3AZilla%3A%3APlugin%3A%3AAuthor%3A%3AHAYOBAAN%3A%3AHelpTests) -- Checks every script shows its help and version
+- [CheckPerlTidy](https://metacpan.org/pod/Dist%3A%3AZilla%3A%3APlugin%3A%3AAuthor%3A%3AHAYOBAAN%3A%3ACheckPerlTidy) -- Checks the Perl code is laid out as perltidy lays it out
 - [Test::Synopsis](https://metacpan.org/pod/Dist%3A%3AZilla%3A%3APlugin%3A%3ATest%3A%3ASynopsis) -- Checks the pod synopsis
 
 ## disable\_test

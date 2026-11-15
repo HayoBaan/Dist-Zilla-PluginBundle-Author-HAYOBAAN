@@ -54,24 +54,24 @@ extends 'Dist::Zilla::Plugin::Git::NextVersion';
 
 =attr include_developer_version
 
-Specifies that a developer version should be included in the version string. This will add C<_001> to
-the current version if the current version string did not already end in C<_I<xxx>>.
+Specifies that a developer version should be included in the version string. This will add C<_001>
+to the current version if the current version string did not already end in C<_I<xxx>>.
 
 Default: I<false>
 
 =cut
 
 has include_developer_version => (
-    is      => 'ro',
-    isa     => 'Bool',
-    lazy    => 1,
-    default => 0,
+  is      => 'ro',
+  isa     => 'Bool',
+  lazy    => 1,
+  default => 0,
 );
 
 =attr remove_developer_version
 
-Specifies that an existing developer version should be removed from the existing version string. This
-will remove any C<_I<xxx>> from the end of the current version string.
+Specifies that an existing developer version should be removed from the existing version string.
+This will remove any C<_I<xxx>> from the end of the current version string.
 
 Note: overrides L</include_developer_version>.
 
@@ -80,10 +80,10 @@ Default: I<false>
 =cut
 
 has remove_developer_version => (
-    is      => 'ro',
-    isa     => 'Bool',
-    lazy    => 1,
-    default => 0,
+  is      => 'ro',
+  isa     => 'Bool',
+  lazy    => 1,
+  default => 0,
 );
 
 =attr keep_version
@@ -95,62 +95,62 @@ Default: I<false>
 =cut
 
 has keep_version => (
-    is      => 'ro',
-    isa     => 'Bool',
-    lazy    => 1,
-    default => 0,
+  is      => 'ro',
+  isa     => 'Bool',
+  lazy    => 1,
+  default => 0,
 );
 
 # Own version of the provide_version function
 sub provide_version {
-    my ($self) = @_;
+  my ($self) = @_;
 
-    my $keep_version = $self->keep_version;
-    my $remove_developer_version = $self->remove_developer_version;
-    my $include_developer_version = $self->include_developer_version && !$remove_developer_version;
-    my $last_ver = $self->_last_version;
-    my $new_ver = $last_ver;
+  my $keep_version = $self->keep_version;
+  my $remove_developer_version = $self->remove_developer_version;
+  my $include_developer_version = $self->include_developer_version && !$remove_developer_version;
+  my $last_ver = $self->_last_version;
+  my $new_ver = $last_ver;
 
-    if (exists $ENV{V}) {
-        # Override with value of V from enviroment
-        $new_ver = $ENV{V};
-    } elsif (!defined $last_ver) {
-        # Initialize if no version set
-        $new_ver = $self->first_version;
-    } elsif (!$keep_version) {
-        $new_ver .= '_000' if $include_developer_version && $last_ver !~ /_\d+$/;
-        $new_ver =~ s/_\d+$// if $remove_developer_version;
+  if (exists $ENV{V}) {
+    # Override with value of V from enviroment
+    $new_ver = $ENV{V};
+  } elsif (!defined $last_ver) {
+    # Initialize if no version set
+    $new_ver = $self->first_version;
+  } elsif (!$keep_version) {
+    $new_ver .= '_000' if $include_developer_version && $last_ver !~ /_\d+$/;
+    $new_ver =~ s/_\d+$// if $remove_developer_version;
 
-        require Version::Next;
-        $new_ver = Version::Next::next_version($new_ver);
-    }
+    require Version::Next;
+    $new_ver = Version::Next::next_version($new_ver);
+  }
 
-    # Inform about what was done
-    if (!defined $last_ver) {
-        $self->log("Initializing version to $new_ver");
-    } elsif ($last_ver eq $new_ver) {
-        $self->log("Keeping version at $new_ver");
-    } else {
-        $self->log("Updating version from $last_ver to $new_ver");
-    }
+  # Inform about what was done
+  if (!defined $last_ver) {
+    $self->log("Initializing version to $new_ver");
+  } elsif ($last_ver eq $new_ver) {
+    $self->log("Keeping version at $new_ver");
+  } else {
+    $self->log("Updating version from $last_ver to $new_ver");
+  }
 
-    return "$new_ver";
+  return "$new_ver";
 }
 
 # Own version of the provide_version function, allows for duplicate version when not version bumping
 sub before_release {
-    my $self = shift;
+  my $self = shift;
 
-    # No duplicate version check when not bumping
-    unless ($self->keep_version) {
-        # Make sure we're not duplicating a version
-        my $version = version->parse( $self->zilla->version );
+  # No duplicate version check when not bumping
+  unless ($self->keep_version) {
+    # Make sure we're not duplicating a version
+    my $version = version->parse($self->zilla->version);
 
-        $self->log_fatal("version $version has already been tagged")
-            if grep { $_ == $version } @{ $self->_all_versions };
-    }
+    $self->log_fatal("version $version has already been tagged")
+        if grep { $_ == $version } @{ $self->_all_versions };
+  }
 
-    return;
+  return;
 }
 
 __PACKAGE__->meta->make_immutable;

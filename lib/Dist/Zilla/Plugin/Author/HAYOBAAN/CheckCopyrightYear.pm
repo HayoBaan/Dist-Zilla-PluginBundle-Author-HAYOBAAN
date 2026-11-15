@@ -10,22 +10,27 @@ use Moose;
 with 'Dist::Zilla::Role::BeforeRelease';
 
 sub before_release {
-    my $self = shift;
+  my $self = shift;
 
-    my $current_year = (localtime)[5] + 1900;
-    my $copyright_year = $self->zilla->copyright_year;
-    # The year comes from dist.ini, as characters or as UTF-8 bytes
-    utf8::decode($copyright_year);
-    my ($first, $separator, $last) = $copyright_year =~ /^\s*(\d{4})(?:(\s*\D+?\s*)(\d{4}))?\s*$/
-        or $self->log_fatal("copyright_year in dist.ini isn't a year or a range of years: $copyright_year");
-    $last //= $first;
-    my $advice = "Set copyright_year in dist.ini to " . ($first == $current_year ? $first : "$first–$current_year");
-    $self->log_fatal("The copyright_year range in dist.ini is written with '$separator', not with an en dash "
-        . "without spaces. $advice") if defined $separator && $separator ne '–';
-    $self->log_fatal("The copyright_year in dist.ini ends in $last, but this release is in $current_year. $advice")
-        if $last != $current_year;
-    $self->log("The copyright year is up to date ($copyright_year)");
-    return;
+  my $current_year = (localtime)[5] + 1900;
+  my $copyright_year = $self->zilla->copyright_year;
+  # The year comes from dist.ini, as characters or as UTF-8 bytes
+  utf8::decode($copyright_year);
+  my ($first, $separator, $last) = $copyright_year =~ /^\s*(\d{4})(?:(\s*\D+?\s*)(\d{4}))?\s*$/
+      or $self->log_fatal(
+    "copyright_year in dist.ini isn't a year or a range of years: $copyright_year");
+  $last //= $first;
+  my $advice = "Set copyright_year in dist.ini to "
+      . ($first == $current_year ? $first : "$first–$current_year");
+  $self->log_fatal(
+          "The copyright_year range in dist.ini is written with '$separator', not with an en dash "
+        . "without spaces. $advice")
+      if defined $separator && $separator ne '–';
+  $self->log_fatal(
+    "The copyright_year in dist.ini ends in $last, but this release is in $current_year. $advice")
+      if $last != $current_year;
+  $self->log("The copyright year is up to date ($copyright_year)");
+  return;
 }
 
 =pod
