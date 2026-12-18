@@ -1,6 +1,8 @@
 Revision history for Perl module {{$dist->name}}
 
 {{$NEXT}}
+
+0.017     2026-12-18
   * Added the Author::HAYOBAAN::CheckPerlTidy plugin: the tests fail when
     perltidy would change a module, script, or test in the distribution's root.
     It names the files and the command that lays them out. It uses the profile

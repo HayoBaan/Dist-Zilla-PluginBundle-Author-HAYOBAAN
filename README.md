@@ -6,7 +6,7 @@ Dist::Zilla::PluginBundle::Author::HAYOBAAN - Hayo Baan's Dist::Zilla configurat
 
 # VERSION
 
-version 0.016\_001
+version 0.017
 
 # DESCRIPTION
 

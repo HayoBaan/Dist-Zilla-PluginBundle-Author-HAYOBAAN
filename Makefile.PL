@@ -94,7 +94,7 @@ my %WriteMakefileArgs = (
     "Test::DZil" => 0,
     "Test::More" => "0.96"
   },
-  "VERSION" => "0.016_001",
+  "VERSION" => "0.017",
   "test" => {
     "TESTS" => "t/*.t"
   }
