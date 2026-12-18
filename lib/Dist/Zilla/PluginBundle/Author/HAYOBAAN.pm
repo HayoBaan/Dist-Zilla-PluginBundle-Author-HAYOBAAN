@@ -31,7 +31,6 @@ to HAYOBAAN's preferences. The following plugins are (conditionally) installed a
 * L<MetaJSON|Dist::Zilla::Plugin::MetaJSON>
 * L<MetaYAML|Dist::Zilla::Plugin::MetaYAML>
 * L<MetaProvides::Package|Dist::Zilla::Plugin::MetaProvides::Package>
-* L<MetaProvides::Class|Dist::Zilla::Plugin::MetaProvides::Class>
 * L<ExecDir|Dist::Zilla::Plugin::ExecDir>
 * L<ShareDir|Dist::Zilla::Plugin::ShareDir>
 * L<MakeMaker|Dist::Zilla::Plugin::MakeMaker> (default)
@@ -183,7 +182,6 @@ require Dist::Zilla::Plugin::InstallGuide;
 require Dist::Zilla::Plugin::MinimumPerl;
 require Dist::Zilla::Plugin::GitHub::Meta;
 require Dist::Zilla::Plugin::MetaProvides::Package;
-require Dist::Zilla::Plugin::MetaProvides::Class;
 require Dist::Zilla::Plugin::CopyFilesFromBuild;
 require Dist::Zilla::Plugin::Run;
 require Dist::Zilla::Plugin::GitHubREADME::Badge;
@@ -834,8 +832,6 @@ sub configure {
       'MetaYAML',
       # Add provided Packages to META.*",
       'MetaProvides::Package',
-      # Add provided Classes to META.*",
-      'MetaProvides::Class',
         )
     : (),
 

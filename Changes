@@ -52,6 +52,8 @@ Revision history for Perl module {{$dist->name}}
     copyright_year doesn't end with the current year (not with --keep-version)
   * Author::HAYOBAAN::LinkCheck: Pod::Weaver writes its NAME, AUTHOR and
     COPYRIGHT sections, and the original author is credited in ACKNOWLEDGEMENTS
+  * Removed MetaProvides::Class: MetaProvides::Package covers the packages, and
+    its Class::Discover is unmaintained, with a test that fails on current Perls
 
 0.016     2026-01-18
   * Skipping tests when installing dependencies in AppVeyor build

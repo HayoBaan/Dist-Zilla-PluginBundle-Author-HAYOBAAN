@@ -51,8 +51,6 @@ DESCRIPTION
 
       * MetaProvides::Package
 
-      * MetaProvides::Class
-
       * ExecDir
 
       * ShareDir

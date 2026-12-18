@@ -32,7 +32,6 @@ to HAYOBAAN's preferences. The following plugins are (conditionally) installed a
 - [MetaJSON](https://metacpan.org/pod/Dist%3A%3AZilla%3A%3APlugin%3A%3AMetaJSON)
 - [MetaYAML](https://metacpan.org/pod/Dist%3A%3AZilla%3A%3APlugin%3A%3AMetaYAML)
 - [MetaProvides::Package](https://metacpan.org/pod/Dist%3A%3AZilla%3A%3APlugin%3A%3AMetaProvides%3A%3APackage)
-- [MetaProvides::Class](https://metacpan.org/pod/Dist%3A%3AZilla%3A%3APlugin%3A%3AMetaProvides%3A%3AClass)
 - [ExecDir](https://metacpan.org/pod/Dist%3A%3AZilla%3A%3APlugin%3A%3AExecDir)
 - [ShareDir](https://metacpan.org/pod/Dist%3A%3AZilla%3A%3APlugin%3A%3AShareDir)
 - [MakeMaker](https://metacpan.org/pod/Dist%3A%3AZilla%3A%3APlugin%3A%3AMakeMaker) (default)
